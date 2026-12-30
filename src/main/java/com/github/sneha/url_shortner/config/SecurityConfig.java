@@ -45,6 +45,9 @@ public class SecurityConfig {
      */
     @Bean
     public UserDetailsService userDetailsService() {
+        if (adminPassword.isBlank()) {
+            throw new IllegalStateException("ADMIN_PASSWORD must not be blank");
+        }
         UserDetails adminUser = User.withUsername(adminUsername)
                 .password(passwordEncoder().encode(adminPassword)) // Encoding the password using BCrypt
                 .roles("ADMIN") // Assigning the ADMIN role
@@ -104,7 +107,7 @@ public class SecurityConfig {
         http.httpBasic(withDefaults()) // Enabling basic HTTP authentication
                 .csrf(AbstractHttpConfigurer::disable) // Disabling CSRF protection (use with caution)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/swagger-ui/*", "/v3/api-docs", "/v3/api-docs/*", "/swagger-resources/*", "/webjars/*", "/actuator/*", "/error", "/favicon.ico", "/urls/*", "/urls/*/*").permitAll() // Permitting specific URLs
+                        .requestMatchers("/swagger-ui/*", "/v3/api-docs", "/v3/api-docs/*", "/swagger-resources/*", "/webjars/*", "/actuator/health", "/actuator/info", "/error", "/favicon.ico", "/urls/*", "/urls/*/*").permitAll() // Permitting specific URLs
                         .requestMatchers("/admin/*", "/admin/*/*").authenticated() // Restricting access to /admin/* to authenticated users
                         .anyRequest().authenticated() // All other requests require authentication
                 );

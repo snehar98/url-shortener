@@ -32,9 +32,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
-  health:
-    show-details: always
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
 
 logging:
   level:
