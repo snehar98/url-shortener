@@ -92,7 +92,7 @@ http://localhost:8080/v3/api-docs
 
 ### 5.Security Configuration
 * The application utilizes Spring Security to manage authentication for different endpoints.
-* Authentication is based on username and password. The credentials are defined in application.yml and are required to access secured endpoints, particularly those in the admin controller. 
+* Authentication is based on username and password. The admin username is set in application.yml and the password comes from the `ADMIN_PASSWORD` environment variable. Both are required to access secured endpoints, particularly those in the admin controller. 
 * For adding new endpoints:
   * Whitelist endpoints by modifying the SecurityConfig class, where specific paths can be allowed or restricted. 
   * Admin endpoints should be explicitly whitelisted using requestMatchers with role-based access control (RBAC) to ensure only ADMIN users can access those paths. 
@@ -103,7 +103,7 @@ http://localhost:8080/v3/api-docs
         http.httpBasic(withDefaults()) // Enabling basic HTTP authentication
                 .csrf(AbstractHttpConfigurer::disable) // Disabling CSRF protection (use with caution)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/swagger-ui/*", "/v3/api-docs", "/v3/api-docs/*", "/swagger-resources/*", "/webjars/*", "/actuator/*", "/error", "/favicon.ico", "/urls/*", "/urls/*/*").permitAll() // Permitting specific URLs
+                        .requestMatchers("/swagger-ui/*", "/v3/api-docs", "/v3/api-docs/*", "/swagger-resources/*", "/webjars/*", "/actuator/health", "/actuator/info", "/error", "/favicon.ico", "/urls/*", "/urls/*/*").permitAll() // Permitting specific URLs
                         .requestMatchers("/admin/*", "/admin/*/*").authenticated() // Restricting access to /admin/* to authenticated users
                         .anyRequest().authenticated() // All other requests require authentication
                 );
@@ -113,7 +113,9 @@ http://localhost:8080/v3/api-docs
 * The application.yml and SecurityConfig files can be customized to enhance or modify security settings, such as enabling/disabling specific authentication methods or refining access control policies.
 
 ### 6.Build and Run the Application
+Set the admin password first. The application does not start without it.
 ```bash
+export ADMIN_PASSWORD='<choose-a-password>'
 ./gradlew build
 ./gradlew bootRun
 ```
